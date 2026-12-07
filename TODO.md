@@ -5,31 +5,25 @@
 
 ## Test on the TV (branch `feat/sponsorblock-skip-button`)
 
-Built and checked with lint, tests and `test:compat` only; none of this has run on a TV yet. Install with `pnpm install && pnpm package && pnpm run deploy`; `pnpm inspect` gives a DevTools console for the log lines quoted below.
+Tested on 2026-12-07 on a 50UR80006LJ (webOS 23), driven through `pnpm inspect`'s DevTools connection. Install with `pnpm install && pnpm package && pnpm run deploy`; `pnpm inspect` gives a DevTools console for the log lines quoted below.
 
-**Most likely to need fixing**
+**Still open**
 
-- [ ] **Side menu entry:** "YouTube AdFree settings" shows at the bottom of YouTube's side menu (console: `[settings-entry] Added to the side menu`), and selecting it opens the settings panel. If it's missing, the side menu response may be shaped differently than `src/side-menu-entry.js` expects. If it shows but does nothing, YouTube may not send its command through `resolveCommand` (`src/settings-entry.ts`).
-- [ ] **Skip button and OK** (turn on SponsorBlock → "Ask before skipping"):
-  - During an intro or sponsor segment, with the player controls hidden, the button shows and OK skips to the end of the segment. YouTube must not also pause or open its controls.
-  - With the controls open, the button is hidden and OK works as usual. This relies on `ytlr-watch-default[hybridnavfocusable="true"]` meaning "controls hidden" (`src/skip-button.js`).
-  - The button hides after 8 s, and comes back for another 8 s once the controls close again.
-  - Seeking into the middle of a segment shows the button. Pausing hides it.
-  - It doesn't cover, or get covered by, a toast at the same time (e.g. at the start of a video).
+- [ ] **Audio-only message is never readable:** "Audio only · Press BLUE to show the video" is placed inside YouTube's controls, so it's hidden with them, and with the controls open it sits behind the recommendations shelf (only the first and last letters show). Same placement as before this branch; only the text changed. The toast shows fine.
+- [ ] **Readability from the couch** (about 3 m): in screenshots, descriptions, "Applies from the next video" labels, notes and the footer are about the size of YouTube's own secondary text. Needs a look from the sofa.
+- [ ] **Not tested:** "Couldn't switch to …" (top quality always loaded), the live catch-up and update toasts with "Playback messages" off, old webOS (no device).
 
-**Settings panel**
+**Passed**
 
-- [ ] **Readability:** descriptions, "Applies from the next video" labels, notes and the footer are readable from the couch (about 3 m).
-- [ ] **More tab:** the remote buttons list shows, and the colored GREEN and BLUE keys look right.
-- [ ] **Reset all settings:** the first OK turns the button red with "Press OK again", and it goes back after 4 s or when moving away. The second OK resets everything and shows a toast. Options in other tabs show their defaults without reopening the panel.
-- [ ] **Clock:** "Also during playback" is nested under "Show clock" and dimmed while that's off. With an older install that had "Always show clock" on, the clock is still shown after updating.
-- [ ] **Startup hint:** it shows on launch until the settings have been opened once (by GREEN or the side menu), then never again.
-
-**Toasts**
-
-- [ ] The restyled toasts look right: dark card and colored bar on the left, with no layout jump when they fade.
-- [ ] The SponsorBlock "Skipping …" toast (with "Ask before skipping" off) shows about 1.5 s before the skip, in the segment's color, once per skip.
-- [ ] "Playback messages" off hides the SponsorBlock and live catch-up toasts. Audio-only, update and catch-up paused/resumed toasts still show.
-- [ ] With "Force max resolution" on, there is no toast when the top quality loads, and "Couldn't switch to …" when it doesn't.
-- [ ] Audio only (BLUE): new toast text, and the bigger "Audio only · Press BLUE to show the video" message.
-- [ ] **Old webOS** (if you have one, webOS 3–4): the panel, toasts and Skip button render, and nothing errors in the console.
+- [x] **Side menu entry**, after a fix: YouTube runs a side menu entry's command as soon as the entry gets focus, so moving past the entry (e.g. down to YouTube's Settings) opened the panel. OK only moves focus into the page and resolves no command. The entry now opens the panel on OK while it has focus (also on a Magic Remote click), and closing the panel puts focus back on it. Renamed "AdFree settings": "YouTube AdFree settings" was cut to "YouTube AdFree settin…".
+- [x] **Skip button and OK:** shows during the segment with the controls hidden, and OK skips to its end without YouTube pausing or opening its controls. With the controls open it's hidden and OK pauses as usual. Hides after 8 s, and comes back for 8 s when the controls close. Shows when seeking into a segment from outside it. Pausing hides it.
+- [x] **Skip button and toasts:** the button is the top of the toasts' stack, so toasts go below it. On its own it stays where it was. A one-line toast moves it down 15 px, a two-line toast or two stacked toasts move it up; there's a gap of about 14 px each time (it used to sit at a fixed height, and a two-line toast slid 6 px under it). The stack lets Magic Remote clicks through to YouTube.
+- [x] **More tab:** remote buttons list, GREEN and BLUE keys.
+- [x] **Reset all settings:** red "Press OK again", back after 4 s or when moving away, second OK resets and shows a toast, other tabs show their defaults right away.
+- [x] **Clock:** nested and dimmed while "Show clock" is off. With `keepWatchPinned: true, showWatch: false` stored, the clock shows, including during playback.
+- [x] **Startup hint:** shows on launch when the settings were never opened, not after. It also flashes for a moment when a deep link relaunches the app: webOS injects the userScript into the launcher page (`index.html`, its own empty localStorage) too.
+- [x] **Toasts:** dark card with the colored bar.
+- [x] **SponsorBlock "Skipping …" toast:** shows about 1.4 s before the skip, in the segment's color, once per skip.
+- [x] **"Playback messages" off:** no SponsorBlock toast (the skip still happens); the audio-only toast still shows.
+- [x] **Force max resolution:** no toast when the top quality loads.
+- [x] **Audio only toast:** "Audio only: on · Press BLUE to show the video" / "Audio only: off".
