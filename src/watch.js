@@ -81,12 +81,10 @@ class Watch {
 let watchInstance = null;
 
 function refreshWatch() {
-  const pinned = configRead('keepWatchPinned');
-
-  // "Always show clock" shows it even with "Show clock" off.
-  if (configRead('showWatch') || pinned) {
+  // "Also during playback" is a sub-option: it applies only with the clock on.
+  if (configRead('showWatch')) {
     watchInstance ??= new Watch();
-    watchInstance.setPinned(pinned);
+    watchInstance.setPinned(configRead('keepWatchPinned'));
   } else {
     watchInstance?.destroy();
     watchInstance = null;

@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased] (fork)
+
+### Added
+
+- "Ask before skipping" (SponsorBlock tab): a Netflix-style Skip button during a marked segment instead of the automatic skip; press OK to skip.
+- "YouTube AdFree settings" entry in YouTube's side menu, for remotes without a Green button.
+- "More" tab in the settings: the remote's buttons, and "Reset all settings".
+- "Playback messages" option, to turn off the toasts for SponsorBlock skips and live catch-up jumps.
+- Options that don't apply right away say when they will (next video, next page, next app start).
+
+### Changed
+
+- Toasts look like the settings panel, and their wording is plainer.
+- The SponsorBlock toast shows about 1.5 s before the skip, in the segment's color.
+- The quality toast only shows when the highest quality couldn't be selected.
+- The startup hint stays up longer and stops once the settings have been opened.
+- "Always show clock" is now "Also during playback", under "Show clock".
+- The app is called YouTube AdFree everywhere (the panel said "webOS YouTube Extended").
+- Bigger, brighter small text in the settings panel.
+
 ## [0.6.0] - 2026/11/27 (fork)
 
 Community pull requests from [webosbrew/youtube-webos](https://github.com/webosbrew/youtube-webos) that were not merged upstream.

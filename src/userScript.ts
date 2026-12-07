@@ -12,6 +12,7 @@ import './subtitles';
 import './remove-content';
 import './sponsorblock.js';
 import './ui.js';
+import './settings-entry';
 import './audio-only.js';
 import './hide-logo.js';
 import './font-fix.css';

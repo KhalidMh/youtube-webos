@@ -1,7 +1,7 @@
 import sha256 from 'tiny-sha256';
 import { configRead } from './config';
 import { SPONSORBLOCK_CATEGORIES as CATEGORIES } from './sponsorblock-categories.js';
-import { showNotification } from './notifications';
+import { showPlaybackMessage } from './notifications';
 import { hideSkipButton, showSkipButton } from './skip-button.js';
 import './sponsorblock.css';
 
@@ -288,6 +288,7 @@ class SponsorBlockHandler {
 
     const category = getCategory(segment.category);
     showSkipButton(
+      segment,
       `Skip ${category?.name ?? segment.category}`,
       category?.color ?? 'blue',
       () => {
@@ -304,7 +305,7 @@ class SponsorBlockHandler {
   announceSkip(segment, secondsToSkip) {
     this.announcedSegment = segment;
     const category = getCategory(segment.category);
-    showNotification(
+    showPlaybackMessage(
       `Skipping ${category?.name ?? segment.category}`,
       Math.max(secondsToSkip, 0) * 1000 + SKIP_NOTICE_AFTER,
       category?.color ?? 'blue'

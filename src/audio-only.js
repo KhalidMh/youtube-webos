@@ -36,7 +36,7 @@ function updateMessage(controls) {
 
   controls.prepend(
     Object.assign(document.createElement('div'), {
-      textContent: 'Audio-Only Mode Enabled - Press [BLUE] to toggle',
+      textContent: 'Audio only · Press BLUE to show the video',
       className: MESSAGE_CLASS
     })
   );
@@ -50,8 +50,10 @@ async function toggleAudioOnly() {
   applyAudioOverlayFilter();
 
   showNotification(
-    `Audio-Only mode: ${audioOnlyEnabled ? 'Enabled' : 'Disabled'}`,
-    2000,
+    audioOnlyEnabled
+      ? 'Audio only: on · Press BLUE to show the video'
+      : 'Audio only: off',
+    3000,
     'blue'
   );
 

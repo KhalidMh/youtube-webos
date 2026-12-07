@@ -35,7 +35,7 @@ It's a community-maintained version of [webosbrew/youtube-webos](https://github.
 - **Hide Shorts** everywhere, including the side menu.
 - **Always play at the highest quality**, and show sharper thumbnails.
 - **Hide more:** end screens, the YouTube logo, and the "Most relevant" row in Subscriptions.
-- **On-screen clock.**
+- **On-screen clock**, also during playback if you like.
 - **English subtitles** on any video, auto-translated.
 - **Live streams catch up** to live automatically.
 - **Skip the "Who's watching?" screen.**
@@ -114,12 +114,14 @@ If you don't want Homebrew Channel, download the `.ipk` file from the [latest re
 
 ## Using the app
 
-- **Settings:** press the 🟩 **Green** button.
-  - **Left / right** switches between the **Content**, **Playback**, **SponsorBlock** and **Interface** tabs.
+- **Settings:** press the 🟩 **Green** button. No Green button on your remote? Open **YouTube AdFree settings** at the bottom of YouTube's side menu.
+  - **Left / right** switches between the **Content**, **Playback**, **SponsorBlock**, **Interface** and **More** tabs.
   - **Down / up** moves through the options.
-  - **OK** turns an option on or off. Changes apply right away.
-  - Press **Green** again to close.
+  - **OK** turns an option on or off. Most changes apply right away; the ones that don't say when they will (next video, next page, or next time the app starts).
+  - **More** lists the remote buttons and has **Reset all settings** (press OK twice).
+  - Press **Green** or **Back** to close.
 - **Audio only:** press the 🟦 **Blue** button.
+- **Skip button:** with **Ask before skipping** on (SponsorBlock tab), press **OK** when "Skip intro" (or sponsor, outro...) shows up.
 - **Updates:** when a new version is out, the app shows a message. Open Homebrew Channel and update **YouTube AdFree (community fork)**.
 
 ---

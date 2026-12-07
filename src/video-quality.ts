@@ -16,11 +16,12 @@ function getMaxQualityLabel() {
   return player.getAvailableQualityData()[0]?.qualityLabel;
 }
 
+/** Speaks up only when "Force max resolution" didn't get the top quality. */
 function notifyPlaybackQuality() {
-  showNotification(
-    `${player.getPlaybackQualityLabel()} selected (Max ${getMaxQualityLabel()})`,
-    3000
-  );
+  const current = player.getPlaybackQualityLabel();
+  const max = getMaxQualityLabel();
+  if (!max || current === max) return;
+  showNotification(`Couldn't switch to ${max}: playing in ${current}`, 4000);
 }
 
 /**

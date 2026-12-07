@@ -67,8 +67,8 @@
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
-  color: #aaa;
-  font-size: 0.8rem;
+  color: #bbb;
+  font-size: 0.9rem;
 }
 
 .ytaf-ui-update-available {
@@ -184,8 +184,75 @@
 .ytaf-ui-option-hint {
   display: block;
   margin-top: 0.2rem;
+  font-size: 1rem;
+  color: #c4c4c4;
+}
+
+/* "Applies from the next video", etc. */
+.ytaf-ui-option-effect {
+  display: block;
+  margin-top: 0.15rem;
   font-size: 0.9rem;
-  color: #b8b8b8;
+  font-style: italic;
+  color: #a6a6a6;
+}
+
+/* A row with a button instead of a switch (Reset). */
+.ytaf-ui-action {
+  flex: none;
+  padding: 0.45rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  color: #f1f1f1;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.ytaf-ui-option-focused .ytaf-ui-action {
+  background: #f1f1f1;
+  color: #0f0f0f;
+}
+
+.ytaf-ui-action-armed .ytaf-ui-action {
+  background: #ff4e45;
+  color: #fff;
+}
+
+.ytaf-ui-subheading {
+  margin: 1.2rem 1rem 0.6rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #c4c4c4;
+}
+
+.ytaf-ui-shortcut {
+  margin: 0 1rem 0.6rem;
+  font-size: 1.05rem;
+  color: #f1f1f1;
+}
+
+/* A remote button, drawn as a key cap in its own color. */
+.ytaf-ui-key {
+  display: inline-block;
+  min-width: 3.6rem;
+  margin-right: 0.9rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.13);
+  color: #f1f1f1;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ytaf-ui-key-green {
+  background: #2e7d32;
+}
+
+.ytaf-ui-key-blue {
+  background: #1565c0;
 }
 
 .ytaf-ui-switch {
@@ -233,8 +300,8 @@
 
 .ytaf-ui-note {
   margin: 0.8rem 1rem 0.2rem;
-  font-size: 0.8rem;
-  color: #888;
+  font-size: 0.9rem;
+  color: #a6a6a6;
 }
 
 .ytaf-ui-footer {
@@ -242,8 +309,8 @@
   margin-top: 0.8rem;
   padding-top: 0.8rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  color: #888;
-  font-size: 0.8rem;
+  color: #a6a6a6;
+  font-size: 0.9rem;
   text-align: center;
   white-space: pre;
 }

@@ -6,11 +6,16 @@
  * shown, and takes OK, only while the player has focus with its controls
  * hidden: the same check as the clock (watch.js). With the controls open, OK
  * works as usual.
+ *
+ * Like Netflix's, it hides after a few seconds so a long segment isn't
+ * covered the whole way. It comes back for as long again each time the
+ * controls close (any key opens them), so it's never far away.
  */
 
 import './skip-button.css';
 
 const OK_KEY = 13;
+const VISIBLE_MS = 8000;
 
 const button = document.createElement('div');
 button.className = 'ytaf-skip-button ytaf-skip-button-hidden';
@@ -27,6 +32,11 @@ button.appendChild(keyHint);
 
 /** @type {(() => void) | null} */
 let onPress = null;
+/** What the button is for, e.g. the segment: a new one starts a new timer. */
+let currentId = /** @type {unknown} */ (null);
+/** When the button last came on screen, if it's on screen. */
+let visibleSince = /** @type {number | null} */ (null);
+let timedOut = false;
 /** The current OK press was taken from YouTube: so are its other events. */
 let swallowingOk = false;
 
@@ -38,26 +48,59 @@ function playerHasFocus() {
   );
 }
 
+/** @param {boolean} visible */
+function setVisible(visible) {
+  // Not `classList.toggle(name, force)`: old WebKit may lack `force`.
+  if (visible) button.classList.remove('ytaf-skip-button-hidden');
+  else button.classList.add('ytaf-skip-button-hidden');
+}
+
+function isOnScreen() {
+  return !button.classList.contains('ytaf-skip-button-hidden');
+}
+
 /**
- * Shows the button, or updates it. Call it again as playback goes on: it hides
- * itself while the player controls are open.
+ * Shows the button, or updates it. Call it again as playback goes on (a few
+ * times a second): it hides itself while the player controls are open, and
+ * after `VISIBLE_MS` on screen.
+ * @param {unknown} id What the button skips; the same value while it's the
+ *   same thing.
  * @param {string} text
  * @param {string} color The dot's color.
  * @param {() => void} handler Called when OK is pressed.
  */
-export function showSkipButton(text, color, handler) {
+export function showSkipButton(id, text, color, handler) {
   if (!button.parentNode) document.body.appendChild(button);
   if (label.textContent !== text) label.textContent = text;
   dot.style.backgroundColor = color;
   onPress = handler;
-  // Not `classList.toggle(name, force)`: old WebKit may lack `force`.
-  if (playerHasFocus()) button.classList.remove('ytaf-skip-button-hidden');
-  else button.classList.add('ytaf-skip-button-hidden');
+
+  if (id !== currentId) {
+    currentId = id;
+    visibleSince = null;
+    timedOut = false;
+  }
+
+  if (!playerHasFocus()) {
+    // Controls open: the button steps aside, and gets a fresh timer after.
+    visibleSince = null;
+    timedOut = false;
+    setVisible(false);
+    return;
+  }
+
+  const now = Date.now();
+  visibleSince ??= now;
+  if (now - visibleSince > VISIBLE_MS) timedOut = true;
+  setVisible(!timedOut);
 }
 
 export function hideSkipButton() {
   onPress = null;
-  button.classList.add('ytaf-skip-button-hidden');
+  currentId = null;
+  visibleSince = null;
+  timedOut = false;
+  setVisible(false);
 }
 
 /** @param {KeyboardEvent} evt */
@@ -65,7 +108,8 @@ function handleKey(evt) {
   if (evt.keyCode !== OK_KEY && evt.charCode !== OK_KEY) return;
 
   if (evt.type === 'keydown' && !evt.repeat) {
-    swallowingOk = Boolean(onPress) && playerHasFocus();
+    // Only a button the user can see takes OK.
+    swallowingOk = Boolean(onPress) && isOnScreen() && playerHasFocus();
     if (!swallowingOk) return;
     const handler = /** @type {() => void} */ (onPress);
     hideSkipButton();

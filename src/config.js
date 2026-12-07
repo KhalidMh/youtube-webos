@@ -8,8 +8,12 @@ const CONFIG_KEY = 'ytaf-configuration';
  * @property {boolean} default
  * @property {string} desc The label in the settings panel.
  * @property {string} hint One short sentence shown under the label.
+ * @property {OptionEffect} [effect] When a change takes effect, if not right
+ *   away. Shown under the hint.
  * @property {ConfigOption[]} [children] Options that only apply while this
  *   one is on, shown nested under it.
+ *
+ * @typedef {'page' | 'video' | 'restart'} OptionEffect
  *
  * @typedef {object} ConfigSection
  * @property {string} title
@@ -29,43 +33,50 @@ export const CONFIG_SECTIONS = [
         key: 'enableAdBlock',
         default: true,
         desc: 'Block ads',
-        hint: 'Removes video ads and sponsored tiles from your feeds.'
+        hint: 'Removes video ads and sponsored tiles from your feeds.',
+        effect: 'page'
       },
       {
         key: 'removeQrCodes',
         default: true,
         desc: 'Hide QR codes',
-        hint: 'Removes the shopping QR codes shown over some videos.'
+        hint: 'Removes the shopping QR codes shown over some videos.',
+        effect: 'page'
       },
       {
         key: 'hideSignInPrompts',
         default: true,
         desc: 'Hide sign-in prompts',
-        hint: 'When watching as a guest, removes the "Sign in" banners and tiles.'
+        hint: 'When watching as a guest, removes the "Sign in" banners and tiles.',
+        effect: 'page'
       },
       {
         key: 'removeShorts',
         default: false,
         desc: 'Remove Shorts',
-        hint: 'Removes Shorts from your feeds and the Shorts entry from the side menu.'
+        hint: 'Removes Shorts from your feeds and the Shorts entry from the side menu.',
+        effect: 'page'
       },
       {
         key: 'removeMostRelevant',
         default: false,
         desc: 'Hide "Most relevant" row',
-        hint: 'Removes that row from the top of Subscriptions. English YouTube UI only.'
+        hint: 'Removes that row from the top of Subscriptions. English YouTube UI only.',
+        effect: 'page'
       },
       {
         key: 'removeEndscreen',
         default: false,
         desc: 'Remove end screens',
-        hint: 'Hides the video suggestions shown over the last seconds of a video.'
+        hint: 'Hides the video suggestions shown over the last seconds of a video.',
+        effect: 'video'
       },
       {
         key: 'upgradeThumbnails',
         default: false,
         desc: 'Sharper thumbnails',
-        hint: 'Loads higher resolution thumbnails. Uses a little more data.'
+        hint: 'Loads higher resolution thumbnails. Uses a little more data.',
+        effect: 'page'
       }
     ]
   },
@@ -76,13 +87,15 @@ export const CONFIG_SECTIONS = [
         key: 'forceHighResVideo',
         default: false,
         desc: 'Force max resolution',
-        hint: 'Always plays the highest quality available instead of letting YouTube choose.'
+        hint: 'Always plays the highest quality available instead of letting YouTube choose.',
+        effect: 'video'
       },
       {
         key: 'forceVp9Codec',
         default: false,
         desc: 'Prefer VP9 codec',
-        hint: 'Plays VP9 instead of AV1. Try it if videos stutter on your TV.'
+        hint: 'Plays VP9 instead of AV1. Try it if videos stutter on your TV.',
+        effect: 'video'
       },
       {
         key: 'disableYouThere',
@@ -100,7 +113,8 @@ export const CONFIG_SECTIONS = [
         key: 'forceEnglishSubtitles',
         default: false,
         desc: 'English subtitles for any video',
-        hint: 'Adds a machine-translated English track when captions exist only in another language.'
+        hint: 'Adds a machine-translated English track when captions exist only in another language.',
+        effect: 'video'
       }
     ]
   },
@@ -119,7 +133,8 @@ export const CONFIG_SECTIONS = [
         key: 'sponsorBlockSkipButton',
         default: false,
         desc: 'Ask before skipping',
-        hint: 'Shows a "Skip" button during a marked part instead of skipping it. Press OK to skip.'
+        hint: 'Shows a "Skip" button during a marked part instead of skipping it. Press OK to skip.',
+        effect: 'video'
       }
     ]
   },
@@ -136,19 +151,28 @@ export const CONFIG_SECTIONS = [
         key: 'showWatch',
         default: false,
         desc: 'Show clock',
-        hint: 'Shows the time in the top-right corner, except over a playing video.'
+        hint: 'Shows the time in the top-right corner, except over a playing video.',
+        children: [
+          {
+            key: 'keepWatchPinned',
+            default: false,
+            desc: 'Also during playback',
+            hint: 'Keeps the clock on screen while a video plays.'
+          }
+        ]
       },
       {
-        key: 'keepWatchPinned',
-        default: false,
-        desc: 'Always show clock',
-        hint: 'Keeps the clock on screen during playback too.'
+        key: 'showPlaybackMessages',
+        default: true,
+        desc: 'Playback messages',
+        hint: 'Shows a short message when SponsorBlock skips a part or a live stream jumps ahead.'
       },
       {
         key: 'autoAccountSelect',
         default: false,
         desc: 'Skip account selection',
-        hint: 'Goes straight to your account instead of the "Who\'s watching?" screen at startup.'
+        hint: 'Goes straight to your account instead of the "Who\'s watching?" screen at startup.',
+        effect: 'restart'
       },
       {
         key: 'blockWebosCast',
@@ -197,7 +221,24 @@ function loadStoredConfig() {
   }
 }
 
-const storedConfig = loadStoredConfig();
+/**
+ * Brings values saved by older versions in line with the current options.
+ * @param {Record<string, unknown>} stored Edited in place.
+ */
+export function migrateStoredConfig(stored) {
+  // "Always show clock" used to work on its own; it is now a sub-option of
+  // "Show clock", so a pinned clock needs that on to stay visible.
+  if (stored.keepWatchPinned === true && stored.showWatch !== true) {
+    stored.showWatch = true;
+  }
+  return stored;
+}
+
+const storedConfig = migrateStoredConfig(loadStoredConfig());
+
+function saveStoredConfig() {
+  window.localStorage[CONFIG_KEY] = JSON.stringify(storedConfig);
+}
 
 /** @param {string} key */
 function getOption(key) {
@@ -221,9 +262,30 @@ export function configWrite(key, value) {
 
   console.info('Changing key', key, 'from', oldValue, 'to', value);
   storedConfig[key] = value;
-  window.localStorage[CONFIG_KEY] = JSON.stringify(storedConfig);
+  saveStoredConfig();
 
   changeEvents.dispatchEvent(new CustomEvent(key, { detail: value }));
+}
+
+/**
+ * Puts every option back to its default. Also how users of versions up to
+ * 0.6.0, which saved every option, get the current defaults.
+ */
+export function configReset() {
+  const changed = Object.keys(storedConfig).filter(
+    (key) =>
+      configOptions.has(key) &&
+      storedConfig[key] !== configOptions.get(key)?.default
+  );
+
+  console.info('Resetting config; changed:', changed);
+  for (const key of Object.keys(storedConfig)) delete storedConfig[key];
+  saveStoredConfig();
+
+  for (const key of changed) {
+    const value = getOption(key).default;
+    changeEvents.dispatchEvent(new CustomEvent(key, { detail: value }));
+  }
 }
 
 /**

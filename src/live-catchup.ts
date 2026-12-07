@@ -1,6 +1,6 @@
 import { configRead } from './config';
 import { getPlayerManager } from './player_api/manager';
-import { showNotification } from './notifications';
+import { showNotification, showPlaybackMessage } from './notifications';
 
 const MARGIN_MIN = 1.5;
 const MARGIN_MAX = 8;
@@ -69,8 +69,10 @@ function skipToEdge(video: HTMLVideoElement, edge: number, ahead: number) {
   console.info('[live-catchup] behind', ahead.toFixed(1), 's, seeking');
   selfSeek = true;
   video.currentTime = edge - margin;
-  showNotification(
-    `Live catch-up: skipped ${(ahead - margin).toFixed(0)}s to live edge`
+  showPlaybackMessage(
+    `Caught up with the live stream (skipped ${(ahead - margin).toFixed(0)} s)`,
+    3000,
+    'red'
   );
 }
 
@@ -118,8 +120,10 @@ function tick() {
       console.info('[live-catchup]', suspended ? 'suspended' : 'resumed');
       showNotification(
         suspended
-          ? 'Live catch-up paused (manual seek)'
-          : 'Live catch-up resumed'
+          ? 'Live catch-up paused while you watch from an earlier point'
+          : 'Back to live: live catch-up is on again',
+        3000,
+        'red'
       );
     }
     return;

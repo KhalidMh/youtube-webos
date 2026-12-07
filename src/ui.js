@@ -1,8 +1,10 @@
 /*global __YTAF_VERSION__*/
 import './spatial-navigation-polyfill.js';
+import { APP_NAME } from './app-name.js';
 import {
   configAddChangeListener,
   configRead,
+  configReset,
   CONFIG_SECTIONS,
   configWrite
 } from './config.js';
@@ -15,6 +17,26 @@ import './ui.css';
 window.__spatialNavigation__.keyMode = 'NONE';
 
 const ARROW_KEY_CODE = { 37: 'left', 38: 'up', 39: 'right', 40: 'down' };
+
+/** @type {Record<import('./config.js').OptionEffect, string>} */
+const EFFECT_TEXT = {
+  page: 'Applies to what you open next.',
+  video: 'Applies from the next video.',
+  restart: 'Applies the next time the app starts.'
+};
+
+/** The "More" tab's list of remote buttons. */
+const REMOTE_SHORTCUTS = [
+  { key: 'GREEN', text: 'Open or close these settings' },
+  { key: 'BLUE', text: 'Audio only: hide the video, keep the sound' },
+  {
+    key: 'OK',
+    text: 'Press the Skip button, with "Ask before skipping" on (SponsorBlock tab)'
+  }
+];
+
+/** Set once the panel has been opened: the startup hint stops then. */
+const OPENED_KEY = 'ytaf-settings-opened';
 
 /**
  * One option row: label and hint on the left, a switch on the right.
@@ -55,6 +77,13 @@ function createConfigCheckbox(option) {
   elmHint.textContent = option.hint;
   elmText.appendChild(elmHint);
 
+  if (option.effect) {
+    const elmEffect = document.createElement('span');
+    elmEffect.className = 'ytaf-ui-option-effect';
+    elmEffect.textContent = EFFECT_TEXT[option.effect];
+    elmText.appendChild(elmEffect);
+  }
+
   elmLabel.appendChild(elmText);
 
   const elmSwitch = document.createElement('span');
@@ -69,6 +98,98 @@ function createConfigCheckbox(option) {
   });
 
   return elmLabel;
+}
+
+/** Focus styling for a row whose control isn't a checkbox. */
+function markFocusedRow(/** @type {HTMLElement} */ row, control) {
+  control.addEventListener('focus', () => {
+    row.classList.add('ytaf-ui-option-focused');
+  });
+  control.addEventListener('blur', () => {
+    row.classList.remove('ytaf-ui-option-focused');
+  });
+}
+
+/**
+ * "Reset all settings". Asks for a second OK first: one stray press shouldn't
+ * undo everything.
+ */
+function createResetRow() {
+  const elmRow = document.createElement('div');
+  elmRow.className = 'ytaf-ui-option ytaf-ui-action-row';
+
+  const elmText = document.createElement('span');
+  elmText.className = 'ytaf-ui-option-text';
+  const elmTitle = document.createElement('span');
+  elmTitle.className = 'ytaf-ui-option-title';
+  elmTitle.textContent = 'Reset all settings';
+  const elmHint = document.createElement('span');
+  elmHint.className = 'ytaf-ui-option-hint';
+  elmText.appendChild(elmTitle);
+  elmText.appendChild(elmHint);
+  elmRow.appendChild(elmText);
+
+  const elmButton = document.createElement('button');
+  elmButton.className = 'ytaf-ui-action';
+  elmRow.appendChild(elmButton);
+  markFocusedRow(elmRow, elmButton);
+
+  let armed = false;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let disarmTimer;
+  const setArmed = (/** @type {boolean} */ value) => {
+    armed = value;
+    clearTimeout(disarmTimer);
+    elmButton.textContent = armed ? 'Press OK again' : 'Reset';
+    elmHint.textContent = armed
+      ? 'Every option goes back to its default.'
+      : 'Turns every option back to its default.';
+    elmRow.classList.toggle('ytaf-ui-action-armed', armed);
+    if (armed) disarmTimer = setTimeout(() => setArmed(false), 4000);
+  };
+  setArmed(false);
+
+  elmButton.addEventListener('click', () => {
+    if (!armed) {
+      setArmed(true);
+      return;
+    }
+    setArmed(false);
+    configReset();
+    showNotification('All settings are back to their defaults', 3000, 'blue');
+  });
+  elmButton.addEventListener('blur', () => setArmed(false));
+
+  return elmRow;
+}
+
+/** The remote's buttons, for the "More" tab. Nothing here takes focus. */
+function createShortcutList() {
+  const elmList = document.createElement('div');
+  elmList.className = 'ytaf-ui-shortcuts';
+
+  const elmHeading = document.createElement('div');
+  elmHeading.className = 'ytaf-ui-subheading';
+  elmHeading.textContent = 'Remote buttons';
+  elmList.appendChild(elmHeading);
+
+  for (const shortcut of REMOTE_SHORTCUTS) {
+    const elmRow = document.createElement('div');
+    elmRow.className = 'ytaf-ui-shortcut';
+    const elmKey = document.createElement('span');
+    elmKey.className = `ytaf-ui-key ytaf-ui-key-${shortcut.key.toLowerCase()}`;
+    elmKey.textContent = shortcut.key;
+    elmRow.appendChild(elmKey);
+    elmRow.appendChild(document.createTextNode(shortcut.text));
+    elmList.appendChild(elmRow);
+  }
+
+  const elmNote = document.createElement('div');
+  elmNote.className = 'ytaf-ui-note';
+  elmNote.textContent = `No GREEN button on your remote? Open "${APP_NAME} settings" at the bottom of YouTube's side menu.`;
+  elmList.appendChild(elmNote);
+
+  return elmList;
 }
 
 /**
@@ -108,7 +229,7 @@ function createOptionsPanel() {
   elmHeader.className = 'ytaf-ui-header';
 
   const elmHeading = document.createElement('h1');
-  elmHeading.textContent = 'webOS YouTube Extended';
+  elmHeading.textContent = APP_NAME;
   elmHeader.appendChild(elmHeading);
 
   const elmVersion = document.createElement('div');
@@ -203,7 +324,7 @@ function createOptionsPanel() {
 
   const elmFooter = document.createElement('div');
   elmFooter.className = 'ytaf-ui-footer';
-  elmFooter.textContent = '◀ ▶ Tabs    ▲ ▼ Options    OK Toggle    BACK Close';
+  elmFooter.textContent = '◀ ▶ Tabs    ▲ ▼ Options    OK Select    BACK Close';
   elmContainer.appendChild(elmFooter);
 
   /** @type {HTMLButtonElement[]} */
@@ -230,14 +351,19 @@ function createOptionsPanel() {
   /** The focusable controls of the visible section, in document order. */
   function sectionControls() {
     return Array.from(
-      sectionElements[activeTab]?.querySelectorAll('input') ?? []
+      sectionElements[activeTab]?.querySelectorAll('input, button') ?? []
     );
   }
 
-  CONFIG_SECTIONS.forEach((section, index) => {
+  /**
+   * @param {string} title
+   * @param {HTMLElement[]} content
+   */
+  function addTab(title, content) {
+    const index = tabButtons.length;
     const elmTab = document.createElement('button');
     elmTab.className = 'ytaf-ui-tab';
-    elmTab.textContent = section.title;
+    elmTab.textContent = title;
     // Moving onto a tab opens it, like YouTube's own side menu.
     elmTab.addEventListener('focus', () => selectTab(index));
     elmTab.addEventListener('click', () => selectTab(index));
@@ -246,20 +372,24 @@ function createOptionsPanel() {
 
     const elmSection = document.createElement('div');
     elmSection.className = 'ytaf-ui-section';
-    for (const row of createOptionRows(section.options)) {
-      elmSection.appendChild(row);
-    }
+    for (const elm of content) elmSection.appendChild(elm);
 
+    elmScroller.appendChild(elmSection);
+    sectionElements.push(elmSection);
+  }
+
+  for (const section of CONFIG_SECTIONS) {
+    const content = createOptionRows(section.options);
     if (section.note) {
       const elmNote = document.createElement('div');
       elmNote.className = 'ytaf-ui-note';
       elmNote.textContent = section.note;
-      elmSection.appendChild(elmNote);
+      content.push(elmNote);
     }
+    addTab(section.title, content);
+  }
 
-    elmScroller.appendChild(elmSection);
-    sectionElements.push(elmSection);
-  });
+  addTab('More', [createResetRow(), createShortcutList()]);
 
   selectTab(0);
 
@@ -346,10 +476,14 @@ document.body.appendChild(optionsPanel);
 
 let optionsPanelVisible = false;
 
-/** @param {boolean} visible */
-function showOptionsPanel(visible) {
+/**
+ * Opens or closes the settings panel.
+ * @param {boolean} visible
+ */
+export function showOptionsPanel(visible) {
   if (visible && !optionsPanelVisible) {
     console.debug('Showing and focusing options panel!');
+    window.localStorage[OPENED_KEY] = '1';
     // Back to the stylesheet's `display: flex` (the panel is a flex column).
     optionsPanel.style.display = '';
     focusActiveTab();
@@ -394,8 +528,11 @@ document.addEventListener(
   true
 );
 
-showNotification(
-  'Press [GREEN] to open YTAF configuration screen',
-  2000,
-  'green'
-);
+// Until the settings have been opened once: after that, the user knows.
+if (!window.localStorage.getItem(OPENED_KEY)) {
+  showNotification(
+    `Press GREEN for ${APP_NAME} settings, or find them in YouTube's side menu`,
+    8000,
+    'green'
+  );
+}

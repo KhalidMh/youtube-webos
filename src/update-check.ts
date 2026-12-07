@@ -117,7 +117,7 @@ async function checkForUpdates() {
     if (showStatus(latest)) {
       console.info(`[update-check] v${latest} is available`);
       showNotification(
-        `YouTube AdFree v${latest} is available. Update it in Homebrew Channel.`,
+        `YouTube AdFree v${latest} is available. In Homebrew Channel, update "YouTube AdFree (community fork)".`,
         10000
       );
     }

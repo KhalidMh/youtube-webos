@@ -1,3 +1,4 @@
+import { configRead } from './config';
 import './notifications.css';
 
 /** Accent colors, from the settings panel's palette (ui.css). */
@@ -48,4 +49,16 @@ export function showNotification(text, time = 3000, color = 'grey') {
       elm.remove();
     }, 300);
   }, time);
+}
+
+/**
+ * A toast about something the app did on its own during playback (a
+ * SponsorBlock skip, a live catch-up jump): shown only with "Playback
+ * messages" on. Answers to the user's own actions use `showNotification`.
+ * @param {string} text
+ * @param {number} [time]
+ * @param {string} [color]
+ */
+export function showPlaybackMessage(text, time, color) {
+  if (configRead('showPlaybackMessages')) showNotification(text, time, color);
 }
