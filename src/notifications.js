@@ -12,6 +12,22 @@ const COLOR_MAP = {
 };
 
 /**
+ * The bottom-right corner's stack: toasts are added at the bottom, and the
+ * Skip button (skip-button.js) sits at the top, so neither covers the other.
+ * @returns {HTMLElement}
+ */
+export function getNotificationContainer() {
+  /** @type {HTMLElement | null} */
+  let container = document.querySelector('.ytaf-notification-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.classList.add('ytaf-notification-container');
+    document.body.appendChild(container);
+  }
+  return container;
+}
+
+/**
  * Shows a toast in the bottom-right corner.
  * @param {string} text
  * @param {number} [time] How long it stays, in ms.
@@ -19,12 +35,7 @@ const COLOR_MAP = {
  * color.
  */
 export function showNotification(text, time = 3000, color = 'grey') {
-  let container = document.querySelector('.ytaf-notification-container');
-  if (!container) {
-    container = document.createElement('div');
-    container.classList.add('ytaf-notification-container');
-    document.body.appendChild(container);
-  }
+  const container = getNotificationContainer();
 
   const elm = document.createElement('div');
   const message = document.createElement('div');

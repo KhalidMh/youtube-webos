@@ -1,13 +1,19 @@
 /*
  * Styled like the settings panel's selected tab (ui.css): a light pill with
- * dark text. Above the toasts (notifications.css), which stack up from the
- * same corner. Only opacity and transform animate.
+ * dark text. Only opacity and transform animate.
+ *
+ * It's the first line of the toasts' stack (notifications.css), so toasts go
+ * below it. On its own it keeps clear of where they appear: they only move it
+ * a little.
  */
+.ytaf-skip-button-slot:last-child {
+  margin-bottom: 4.5rem;
+}
+
 .ytaf-skip-button {
-  position: absolute;
-  right: 2.5rem;
-  bottom: 7rem;
-  z-index: 1200;
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
 
   padding: 0.75rem 1rem 0.75rem 1.3rem;
   border-radius: 999px;

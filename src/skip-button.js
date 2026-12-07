@@ -10,15 +10,24 @@
  * Like Netflix's, it hides after a few seconds so a long segment isn't
  * covered the whole way. It comes back for as long again each time the
  * controls close (any key opens them), so it's never far away.
+ *
+ * It sits at the top of the toasts' stack (notifications.js): a toast shown
+ * at the same time goes below it instead of under it.
  */
 
+import { getNotificationContainer } from './notifications';
 import './skip-button.css';
 
 const OK_KEY = 13;
 const VISIBLE_MS = 8000;
 
+/** The button's place in the stack: a line of its own, like each toast. */
+const slot = document.createElement('div');
+slot.className = 'ytaf-skip-button-slot';
+
 const button = document.createElement('div');
 button.className = 'ytaf-skip-button ytaf-skip-button-hidden';
+slot.appendChild(button);
 
 const dot = document.createElement('span');
 dot.className = 'ytaf-skip-button-dot';
@@ -70,7 +79,10 @@ function isOnScreen() {
  * @param {() => void} handler Called when OK is pressed.
  */
 export function showSkipButton(id, text, color, handler) {
-  if (!button.parentNode) document.body.appendChild(button);
+  if (!slot.parentNode) {
+    const stack = getNotificationContainer();
+    stack.insertBefore(slot, stack.firstChild);
+  }
   if (label.textContent !== text) label.textContent = text;
   dot.style.backgroundColor = color;
   onPress = handler;
