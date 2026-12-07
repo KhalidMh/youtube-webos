@@ -1,0 +1,57 @@
+/*
+ * Styled like the settings panel's selected tab (ui.css): a light pill with
+ * dark text. Above the toasts (notifications.css), which stack up from the
+ * same corner. Only opacity and transform animate.
+ */
+.ytaf-skip-button {
+  position: absolute;
+  right: 2.5rem;
+  bottom: 7rem;
+  z-index: 1200;
+
+  padding: 0.75rem 1rem 0.75rem 1.3rem;
+  border-radius: 999px;
+  background: #f1f1f1;
+  box-shadow: 0 0.8rem 2.5rem rgba(0, 0, 0, 0.6);
+  color: #0f0f0f;
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.2s ease-out;
+}
+
+.ytaf-skip-button-hidden {
+  opacity: 0;
+  transform: translateY(0.8rem);
+  pointer-events: none;
+}
+
+/* The category's color, as on the progress bar. */
+.ytaf-skip-button-dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.7rem;
+  vertical-align: 0.1rem;
+  border-radius: 50%;
+  /* Keeps light colors (yellow, cyan) visible on the light pill. */
+  box-shadow: inset 0 0 0 0.1rem rgba(0, 0, 0, 0.2);
+}
+
+.ytaf-skip-button-key {
+  display: inline-block;
+  margin-left: 0.9rem;
+  padding: 0.1rem 0.5rem;
+  border: 0.1rem solid rgba(0, 0, 0, 0.25);
+  border-radius: 0.4rem;
+  color: #606060;
+  font-size: 0.8rem;
+  font-weight: 600;
+  vertical-align: 0.1rem;
+}

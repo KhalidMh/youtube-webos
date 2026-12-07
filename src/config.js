@@ -114,6 +114,12 @@ export const CONFIG_SECTIONS = [
         desc: 'Enable SponsorBlock',
         hint: 'Skips the parts of videos that SponsorBlock users have marked.',
         children: SPONSORBLOCK_CATEGORIES.map((category) => category.option)
+      },
+      {
+        key: 'sponsorBlockSkipButton',
+        default: false,
+        desc: 'Ask before skipping',
+        hint: 'Shows a "Skip" button during a marked part instead of skipping it. Press OK to skip.'
       }
     ]
   },

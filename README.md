@@ -24,7 +24,7 @@ It's a community-maintained version of [webosbrew/youtube-webos](https://github.
 **Works right away:**
 
 - **No ads.**
-- **Skips sponsor segments** in videos, using [SponsorBlock](https://sponsor.ajay.app/): sponsors, intros, outros, "subscribe" reminders and self-promotion.
+- **Skips sponsor segments** in videos, using [SponsorBlock](https://sponsor.ajay.app/): sponsors, intros, outros, "subscribe" reminders and self-promotion. Automatically, or with a Netflix-style "Skip" button you press OK on.
 - **No "Continue watching?" pop-up** stopping your video.
 - **Hides clutter:** shopping QR codes during videos, and "Sign in" banners when you're not signed in.
 - **Audio only:** press the 🟦 **Blue** button to play just the sound.

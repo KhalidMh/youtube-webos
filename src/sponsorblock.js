@@ -2,6 +2,7 @@ import sha256 from 'tiny-sha256';
 import { configRead } from './config';
 import { SPONSORBLOCK_CATEGORIES as CATEGORIES } from './sponsorblock-categories.js';
 import { showNotification } from './notifications';
+import { hideSkipButton, showSkipButton } from './skip-button.js';
 import './sponsorblock.css';
 
 /** @param {string} id */
@@ -11,12 +12,19 @@ function getCategory(id) {
 
 const sponsorblockAPI = 'https://sponsorblock.inf.re/api';
 
+/** How long before a skip its toast shows up, in seconds. */
+const SKIP_NOTICE_LEAD = 1.5;
+/** How long the toast stays after the skip, in ms. */
+const SKIP_NOTICE_AFTER = 1500;
+
 class SponsorBlockHandler {
   video = null;
   active = true;
 
   attachVideoTimeout = null;
   nextSkipTimeout = null;
+  /** The segment whose "Skipping ..." toast is already showing. */
+  announcedSegment = null;
 
   slider = null;
   sliderInterval = null;
@@ -184,6 +192,12 @@ class SponsorBlockHandler {
       return;
     }
 
+    if (configRead('sponsorBlockSkipButton')) {
+      this.updateSkipButton();
+      return;
+    }
+    hideSkipButton();
+
     if (this.video.paused) {
       console.debug(this.videoID, 'Currently paused, ignoring...');
       return;
@@ -214,6 +228,16 @@ class SponsorBlockHandler {
       start - this.video.currentTime
     );
 
+    // scheduleSkip runs on every timeupdate (a few times a second), so the
+    // toast shows up within that much of SKIP_NOTICE_LEAD before the skip.
+    if (
+      segment !== this.announcedSegment &&
+      start - this.video.currentTime <= SKIP_NOTICE_LEAD &&
+      this.skippableCategories.includes(segment.category)
+    ) {
+      this.announceSkip(segment, start - this.video.currentTime);
+    }
+
     this.nextSkipTimeout = setTimeout(
       () => {
         if (this.video.paused) {
@@ -230,10 +254,10 @@ class SponsorBlockHandler {
           return;
         }
 
-        const skipName =
-          getCategory(segment.category)?.name ?? segment.category;
         console.debug(this.videoID, 'Skipping', segment);
-        showNotification(`Skipping ${skipName}`, 2000, 'indigo');
+        if (segment !== this.announcedSegment) this.announceSkip(segment, 0);
+        // Seeking back before this segment announces it again.
+        this.announcedSegment = null;
         this.video.currentTime = end;
         this.scheduleSkip();
       },
@@ -241,10 +265,57 @@ class SponsorBlockHandler {
     );
   }
 
+  /**
+   * "Ask before skipping": instead of skipping, shows the Skip button while
+   * playback is inside a skippable segment, including after seeking into one.
+   */
+  updateSkipButton() {
+    const time = this.video.currentTime;
+    // Not in a segment's last second: by the time OK is pressed, it's over.
+    const segment = this.video.paused
+      ? undefined
+      : this.segments.find(
+          (seg) =>
+            this.skippableCategories.includes(seg.category) &&
+            seg.segment[0] <= time &&
+            time < seg.segment[1] - 1
+        );
+
+    if (!segment) {
+      hideSkipButton();
+      return;
+    }
+
+    const category = getCategory(segment.category);
+    showSkipButton(
+      `Skip ${category?.name ?? segment.category}`,
+      category?.color ?? 'blue',
+      () => {
+        console.debug(this.videoID, 'Skipping (button)', segment);
+        this.video.currentTime = segment.segment[1];
+      }
+    );
+  }
+
+  /**
+   * @param {{ category: string }} segment
+   * @param {number} secondsToSkip
+   */
+  announceSkip(segment, secondsToSkip) {
+    this.announcedSegment = segment;
+    const category = getCategory(segment.category);
+    showNotification(
+      `Skipping ${category?.name ?? segment.category}`,
+      Math.max(secondsToSkip, 0) * 1000 + SKIP_NOTICE_AFTER,
+      category?.color ?? 'blue'
+    );
+  }
+
   destroy() {
     console.debug(this.videoID, 'Destroying');
 
     this.active = false;
+    hideSkipButton();
 
     if (this.nextSkipTimeout) {
       clearTimeout(this.nextSkipTimeout);
