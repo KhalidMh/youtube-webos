@@ -114,7 +114,7 @@ If you don't want Homebrew Channel, download the `.ipk` file from the [latest re
 
 ## Using the app
 
-- **Settings:** press the 🟩 **Green** button. No Green button on your remote? Open **YouTube AdFree settings** at the bottom of YouTube's side menu.
+- **Settings:** press the 🟩 **Green** button. No Green button on your remote? Select **AdFree settings** at the bottom of YouTube's side menu and press **OK**.
   - **Left / right** switches between the **Content**, **Playback**, **SponsorBlock**, **Interface** and **More** tabs.
   - **Down / up** moves through the options.
   - **OK** turns an option on or off. Most changes apply right away; the ones that don't say when they will (next video, next page, or next time the app starts).

@@ -10,6 +10,7 @@ import {
 } from './config.js';
 import { showNotification } from './notifications';
 import { onColorKey } from './remote-keys';
+import { SETTINGS_ENTRY_TITLE } from './side-menu-entry.js';
 import { onUpdateStatus } from './update-check';
 import './ui.css';
 
@@ -186,7 +187,7 @@ function createShortcutList() {
 
   const elmNote = document.createElement('div');
   elmNote.className = 'ytaf-ui-note';
-  elmNote.textContent = `No GREEN button on your remote? Open "${APP_NAME} settings" at the bottom of YouTube's side menu.`;
+  elmNote.textContent = `No GREEN button on your remote? Open "${SETTINGS_ENTRY_TITLE}" at the bottom of YouTube's side menu.`;
   elmList.appendChild(elmNote);
 
   return elmList;
@@ -477,6 +478,14 @@ document.body.appendChild(optionsPanel);
 let optionsPanelVisible = false;
 
 /**
+ * What had focus before the panel opened. It gets focus back on closing:
+ * YouTube still shows it as focused, and the side menu entry only opens the
+ * panel again on OK while it has focus.
+ * @type {HTMLElement | null}
+ */
+let focusBeforePanel = null;
+
+/**
  * Opens or closes the settings panel.
  * @param {boolean} visible
  */
@@ -484,6 +493,9 @@ export function showOptionsPanel(visible) {
   if (visible && !optionsPanelVisible) {
     console.debug('Showing and focusing options panel!');
     window.localStorage[OPENED_KEY] = '1';
+    const active = document.activeElement;
+    focusBeforePanel =
+      active instanceof HTMLElement && active !== document.body ? active : null;
     // Back to the stylesheet's `display: flex` (the panel is a flex column).
     optionsPanel.style.display = '';
     focusActiveTab();
@@ -493,6 +505,12 @@ export function showOptionsPanel(visible) {
     optionsPanel.style.display = 'none';
     optionsPanel.blur();
     optionsPanelVisible = false;
+    // Unless YouTube has moved on meanwhile (e.g. opened a video): then it
+    // has been hidden or removed.
+    if (focusBeforePanel && focusBeforePanel.offsetWidth > 0) {
+      focusBeforePanel.focus();
+    }
+    focusBeforePanel = null;
   }
 }
 

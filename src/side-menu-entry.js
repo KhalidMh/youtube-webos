@@ -8,9 +8,20 @@
  * entry is added at the end of the first section, with a command of our own
  * that the ResolveCommandRegistry intercepts. Same shape as TizenTube's own
  * side menu entries (reisxd/TizenTube, mods/ui/ytUI.js).
+ *
+ * YouTube runs an entry's command as soon as the entry gets focus (the page
+ * behind the menu changes while moving through it), and OK only moves focus
+ * into that page. So the command does nothing, and OK while the entry has
+ * focus opens the panel (`isSettingsEntryElement`).
  */
 
 export const OPEN_SETTINGS_COMMAND = 'ytafOpenSettingsCommand';
+
+/**
+ * The entry's title. The side menu cuts titles at about 20 characters:
+ * "YouTube AdFree settings" showed as "YouTube AdFree settin…".
+ */
+export const SETTINGS_ENTRY_TITLE = 'AdFree settings';
 
 /** @param {string} title */
 export function createSettingsEntry(title) {
@@ -49,4 +60,26 @@ export function addSettingsEntry(response, title) {
 
   section.items.push(createSettingsEntry(title));
   return true;
+}
+
+/**
+ * @typedef {object} ElementLike
+ * @property {string} tagName
+ * @property {string | null} textContent
+ * @property {ElementLike | null} parentElement
+ */
+
+/**
+ * Whether the focused element is the settings entry: the side menu focuses
+ * the entry's button, inside a `ytlr-guide-entry-renderer`.
+ * @param {ElementLike | null} element `document.activeElement`.
+ * @param {string} title
+ */
+export function isSettingsEntryElement(element, title) {
+  for (let el = element; el; el = el.parentElement) {
+    if (el.tagName === 'YTLR-GUIDE-ENTRY-RENDERER') {
+      return (el.textContent ?? '').trim() === title;
+    }
+  }
+  return false;
 }

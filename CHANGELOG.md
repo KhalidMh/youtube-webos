@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 
 - "Ask before skipping" (SponsorBlock tab): a Netflix-style Skip button during a marked segment instead of the automatic skip; press OK to skip.
-- "YouTube AdFree settings" entry in YouTube's side menu, for remotes without a Green button.
+- "AdFree settings" entry in YouTube's side menu, for remotes without a Green button: select it and press OK.
 - "More" tab in the settings: the remote's buttons, and "Reset all settings".
 - "Playback messages" option, to turn off the toasts for SponsorBlock skips and live catch-up jumps.
 - Options that don't apply right away say when they will (next video, next page, next app start).
