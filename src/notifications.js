@@ -1,11 +1,12 @@
 import './notifications.css';
 
+/** Accent colors, from the settings panel's palette (ui.css). */
 const COLOR_MAP = {
-  red: 'rgba(255, 0, 0, 0.9)',
-  green: 'rgba(0, 162, 0, 0.9)',
-  yellow: 'rgba(255, 255, 0, 0.9)',
-  blue: 'rgba(0, 128, 255, 0.9)',
-  grey: 'rgba(255, 255, 255, 0.5)',
+  red: '#ff4e45',
+  green: '#4caf50',
+  yellow: '#ffd600',
+  blue: '#3ea6ff',
+  grey: 'rgba(255, 255, 255, 0.4)',
   none: 'rgba(0, 0, 0, 0)'
 };
 
@@ -13,7 +14,8 @@ const COLOR_MAP = {
  * Shows a toast in the bottom-right corner.
  * @param {string} text
  * @param {number} [time] How long it stays, in ms.
- * @param {string} [color] A name from `COLOR_MAP`, or any CSS color.
+ * @param {string} [color] The accent: a name from `COLOR_MAP`, or any CSS
+ * color.
  */
 export function showNotification(text, time = 3000, color = 'grey') {
   let container = document.querySelector('.ytaf-notification-container');
@@ -24,21 +26,26 @@ export function showNotification(text, time = 3000, color = 'grey') {
   }
 
   const elm = document.createElement('div');
-  const elmInner = document.createElement('div');
-  elmInner.innerText = text;
-  elmInner.classList.add('message');
-  elmInner.classList.add('message-hidden');
-  elmInner.style.borderColor = COLOR_MAP[color] || color;
-  elm.appendChild(elmInner);
+  const message = document.createElement('div');
+  message.classList.add('message');
+  message.classList.add('message-hidden');
+
+  const accent = document.createElement('span');
+  accent.classList.add('message-accent');
+  accent.style.backgroundColor = COLOR_MAP[color] || color;
+  message.appendChild(accent);
+  message.appendChild(document.createTextNode(text));
+
+  elm.appendChild(message);
   container.appendChild(elm);
 
   setTimeout(() => {
-    elmInner.classList.remove('message-hidden');
+    message.classList.remove('message-hidden');
   }, 100);
   setTimeout(() => {
-    elmInner.classList.add('message-hidden');
+    message.classList.add('message-hidden');
     setTimeout(() => {
       elm.remove();
-    }, 1000);
+    }, 300);
   }, time);
 }
