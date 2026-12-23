@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased (fork)
+
+### Changed
+
+- The app uses the YouTube icon and logo instead of the traffic cone: home screen, app switcher and launch image.
+
 ## [0.7.0] - 2026/12/07 (fork)
 
 ### Added
