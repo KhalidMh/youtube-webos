@@ -11,12 +11,8 @@ const COLOR_MAP = {
   none: 'rgba(0, 0, 0, 0)'
 };
 
-/**
- * The bottom-right corner's stack: toasts are added at the bottom, and the
- * Skip button (skip-button.js) sits at the top, so neither covers the other.
- * @returns {HTMLElement}
- */
-export function getNotificationContainer() {
+/** @returns {HTMLElement} */
+function getNotificationContainer() {
   /** @type {HTMLElement | null} */
   let container = document.querySelector('.ytaf-notification-container');
   if (!container) {

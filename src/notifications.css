@@ -12,8 +12,7 @@
   z-index: 1200;
   max-width: 34rem;
   text-align: right;
-  /* Nothing here takes a click, and the Skip button's place stays in the
-     stack while it's hidden: Magic Remote clicks go to what's below. */
+  /* Nothing here takes a click: Magic Remote clicks go to what's below. */
   pointer-events: none;
 }
 

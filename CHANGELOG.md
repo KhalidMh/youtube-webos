@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Changed
 
 - The app uses the YouTube icon and logo instead of the traffic cone: home screen, app switcher and launch image.
+- The SponsorBlock Skip button is on the left side of the screen, and slightly transparent.
 
 ## [0.7.0] - 2026/12/07 (fork)
 
