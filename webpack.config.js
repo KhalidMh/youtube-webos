@@ -3,8 +3,23 @@ import { TransformAsyncModulesPlugin } from 'transform-async-modules-webpack-plu
 import TerserPlugin from 'terser-webpack-plugin';
 import pkgJson from './package.json' with { type: 'json' };
 import webpack from 'webpack';
-import { basename } from 'node:path';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { basename, join, parse } from 'node:path';
 import repoInfo from './tools/repo-info.cjs';
+
+/**
+ * The name an image from assets/ gets in the package: with a hash of its
+ * content, because webOS keeps showing the old icon after an update when the
+ * file name stays the same.
+ * @param path {string}
+ * @returns {string}
+ */
+function hashedImageName(path) {
+  const { name, ext } = parse(path);
+  const hash = createHash('sha256').update(readFileSync(path)).digest('hex');
+  return `${name}-${hash.slice(0, 8)}${ext}`;
+}
 
 /**
  * @param input {Buffer<ArrayBufferLike>}
@@ -13,6 +28,11 @@ import repoInfo from './tools/repo-info.cjs';
 function transformAppInfo(input) {
   const appInfo = JSON.parse(input.toString());
   appInfo.version = pkgJson.version;
+  for (const [key, value] of Object.entries(appInfo)) {
+    if (typeof value === 'string' && value.endsWith('.png')) {
+      appInfo[key] = hashedImageName(join('assets', value));
+    }
+  }
   return JSON.stringify(appInfo, null, 2);
 }
 
@@ -32,6 +52,9 @@ const makeConfig = (_env, argv) => [
        */
       minimizer: [new TerserPlugin({ terserOptions: { ecma: 5 } })]
     },
+
+    // Old hashed images would otherwise stay and end up in the package.
+    output: { clean: true },
 
     entry: {
       index: './src/index.js',
@@ -85,6 +108,10 @@ const makeConfig = (_env, argv) => [
           {
             context: 'assets',
             from: '**/*',
+            to: ({ absoluteFilename }) =>
+              absoluteFilename?.endsWith('.png')
+                ? hashedImageName(absoluteFilename)
+                : '[path][name][ext]',
             transform: {
               transformer(input, absolutePath) {
                 if (basename(absolutePath) === 'appinfo.json') {
